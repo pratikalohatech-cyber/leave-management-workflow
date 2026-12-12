@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0prl5e2" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:collaboration id="Leave_Application_System">
+    <bpmn:participant id="Participant_02ctbtz" name="Leave Application Process" processRef="Leave_Process" />
+  </bpmn:collaboration>
+  <bpmn:process id="Leave_Process" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_1ajlsz3">
+      <bpmn:lane id="Auto_Approval" name="Auto Approval">
+        <bpmn:flowNodeRef>LeaveApplicationRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>validateLeaveRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SentMail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_0pehf6o</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_06wctgx</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>checkLeaveBalance</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>leaveApplicationForm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Approved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1dkbl8e</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Manager_Approval" name="Manager Approval">
+        <bpmn:flowNodeRef>ApprovedOrRejected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ManagerApproval</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ManagerApproved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ManagerRejected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ManagerApprovedOrNot</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="LeaveApplicationRequest" name="leave application request initiated">
+      <bpmn:outgoing>Flow_0xt86r1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0xt86r1" sourceRef="LeaveApplicationRequest" targetRef="leaveApplicationForm" />
+    <bpmn:sequenceFlow id="Flow_1b66am3" sourceRef="leaveApplicationForm" targetRef="checkLeaveBalance" />
+    <bpmn:sequenceFlow id="Flow_14dptcx" name="no" sourceRef="validateLeaveRequest" targetRef="ManagerApproval">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=numberOfLeaves &gt; 3</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_02af0dd" sourceRef="Gateway_0pehf6o" targetRef="SentMail" />
+    <bpmn:sequenceFlow id="Flow_0xdtidh" sourceRef="ApprovedOrRejected" targetRef="Gateway_0pehf6o" />
+    <bpmn:sequenceFlow id="Flow_0gg6txg" sourceRef="Approved" targetRef="Gateway_0pehf6o" />
+    <bpmn:sequenceFlow id="Flow_1wwywqk" sourceRef="checkLeaveBalance" targetRef="Gateway_06wctgx" />
+    <bpmn:sequenceFlow id="Flow_0byxn5r" name="yes" sourceRef="validateLeaveRequest" targetRef="Approved">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=numberOfLeaves &lt;= 3</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0mwhkws" name="no" sourceRef="Gateway_06wctgx" targetRef="Activity_1dkbl8e">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=leaveBalance &lt; numberOfLeaves</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:exclusiveGateway id="validateLeaveRequest" name="is less than 3 days">
+      <bpmn:incoming>Flow_0mjv01b</bpmn:incoming>
+      <bpmn:outgoing>Flow_14dptcx</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0byxn5r</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0mjv01b" name="yes" sourceRef="Gateway_06wctgx" targetRef="validateLeaveRequest">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=leaveBalance &gt;= numberOfLeaves</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="SentMail" name="Sent mail to employee">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-email" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_02af0dd</bpmn:incoming>
+      <bpmn:incoming>Flow_0nz9twy</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0d7vj77" />
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gateway_0pehf6o">
+      <bpmn:incoming>Flow_0gg6txg</bpmn:incoming>
+      <bpmn:incoming>Flow_0xdtidh</bpmn:incoming>
+      <bpmn:outgoing>Flow_02af0dd</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="ApprovedOrRejected">
+      <bpmn:incoming>Flow_1jf91c5</bpmn:incoming>
+      <bpmn:incoming>Flow_1fraw9k</bpmn:incoming>
+      <bpmn:outgoing>Flow_0xdtidh</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="ManagerApproval" name="Needs Manager Approval">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="Manager_Approval_Form" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_14dptcx</bpmn:incoming>
+      <bpmn:outgoing>Flow_089hncr</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_1r319g5" name="yes" sourceRef="ManagerApprovedOrNot" targetRef="ManagerApproved">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=approved = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1jf91c5" sourceRef="ManagerApproved" targetRef="ApprovedOrRejected" />
+    <bpmn:sequenceFlow id="Flow_1icue6u" name="no" sourceRef="ManagerApprovedOrNot" targetRef="ManagerRejected">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=approved = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1fraw9k" sourceRef="ManagerRejected" targetRef="ApprovedOrRejected" />
+    <bpmn:sequenceFlow id="Flow_089hncr" sourceRef="ManagerApproval" targetRef="ManagerApprovedOrNot" />
+    <bpmn:exclusiveGateway id="Gateway_06wctgx" name="have sufficient leave balance">
+      <bpmn:incoming>Flow_1wwywqk</bpmn:incoming>
+      <bpmn:outgoing>Flow_0mwhkws</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0mjv01b</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="checkLeaveBalance" name="check leave balance">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="check-leave-balance" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1b66am3</bpmn:incoming>
+      <bpmn:outgoing>Flow_1wwywqk</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="leaveApplicationForm" name="leave application form">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="Leave_Application_Form" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0xt86r1</bpmn:incoming>
+      <bpmn:outgoing>Flow_1b66am3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="ManagerApproved" name="Approved">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="manager-accepts" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1r319g5</bpmn:incoming>
+      <bpmn:outgoing>Flow_1jf91c5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ManagerRejected" name="Rejected">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="manager-rejected" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1icue6u</bpmn:incoming>
+      <bpmn:outgoing>Flow_1fraw9k</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="ManagerApprovedOrNot" name="Manager approved?">
+      <bpmn:incoming>Flow_089hncr</bpmn:incoming>
+      <bpmn:outgoing>Flow_1r319g5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1icue6u</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0nz9twy" sourceRef="Activity_1dkbl8e" targetRef="SentMail" />
+    <bpmn:serviceTask id="Approved" name="Approved">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="auto-approved" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0byxn5r</bpmn:incoming>
+      <bpmn:outgoing>Flow_0gg6txg</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_1dkbl8e" name="Rejected">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="auto-rejected" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0mwhkws</bpmn:incoming>
+      <bpmn:outgoing>Flow_0nz9twy</bpmn:outgoing>
+    </bpmn:serviceTask>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Leave_Application_System">
+      <bpmndi:BPMNShape id="Participant_02ctbtz_di" bpmnElement="Participant_02ctbtz" isHorizontal="true">
+        <dc:Bounds x="155" y="107" width="1515" height="703" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1silg6p_di" bpmnElement="Manager_Approval" isHorizontal="true">
+        <dc:Bounds x="185" y="428" width="1485" height="382" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0iyf4on_di" bpmnElement="Auto_Approval" isHorizontal="true">
+        <dc:Bounds x="185" y="107" width="1485" height="321" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="LeaveApplicationRequest">
+        <dc:Bounds x="266" y="189" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="243" y="232" width="82" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0913vn8_di" bpmnElement="validateLeaveRequest" isMarkerVisible="true">
+        <dc:Bounds x="885" y="182" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="878" y="152" width="65" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_01qw7ac_di" bpmnElement="SentMail">
+        <dc:Bounds x="1572" y="189" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1560" y="136.5" width="59" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0pehf6o_di" bpmnElement="Gateway_0pehf6o" isMarkerVisible="true">
+        <dc:Bounds x="1395" y="182" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1kqj2av_di" bpmnElement="ApprovedOrRejected" isMarkerVisible="true">
+        <dc:Bounds x="1395" y="535" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_141e5l8_di" bpmnElement="ManagerApproval">
+        <dc:Bounds x="950" y="520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_06wctgx_di" bpmnElement="Gateway_06wctgx" isMarkerVisible="true">
+        <dc:Bounds x="725" y="182" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="715" y="130" width="71" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0m7f7uk_di" bpmnElement="checkLeaveBalance">
+        <dc:Bounds x="550" y="167" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0j91uil_di" bpmnElement="leaveApplicationForm">
+        <dc:Bounds x="390" y="167" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_176502y_di" bpmnElement="ManagerApproved">
+        <dc:Bounds x="1210" y="520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_10uo58q_di" bpmnElement="ManagerRejected">
+        <dc:Bounds x="1210" y="623" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_043rcdb_di" bpmnElement="ManagerApprovedOrNot" isMarkerVisible="true">
+        <dc:Bounds x="1095" y="535" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1094" y="505" width="52" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1dxkdli_di" bpmnElement="Approved">
+        <dc:Bounds x="1090" y="167" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0tasm4j_di" bpmnElement="Activity_1dkbl8e">
+        <dc:Bounds x="700" y="300" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0xt86r1_di" bpmnElement="Flow_0xt86r1">
+        <di:waypoint x="302" y="207" />
+        <di:waypoint x="390" y="207" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1b66am3_di" bpmnElement="Flow_1b66am3">
+        <di:waypoint x="490" y="207" />
+        <di:waypoint x="550" y="207" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14dptcx_di" bpmnElement="Flow_14dptcx">
+        <di:waypoint x="910" y="232" />
+        <di:waypoint x="910" y="560" />
+        <di:waypoint x="950" y="560" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="923" y="317" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02af0dd_di" bpmnElement="Flow_02af0dd">
+        <di:waypoint x="1445" y="207" />
+        <di:waypoint x="1572" y="207" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0xdtidh_di" bpmnElement="Flow_0xdtidh">
+        <di:waypoint x="1420" y="535" />
+        <di:waypoint x="1420" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0gg6txg_di" bpmnElement="Flow_0gg6txg">
+        <di:waypoint x="1190" y="207" />
+        <di:waypoint x="1395" y="207" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1wwywqk_di" bpmnElement="Flow_1wwywqk">
+        <di:waypoint x="650" y="207" />
+        <di:waypoint x="725" y="207" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0byxn5r_di" bpmnElement="Flow_0byxn5r">
+        <di:waypoint x="935" y="207" />
+        <di:waypoint x="1090" y="207" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1005" y="189" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0mwhkws_di" bpmnElement="Flow_0mwhkws">
+        <di:waypoint x="750" y="232" />
+        <di:waypoint x="750" y="300" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="763" y="252.99999999999994" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0mjv01b_di" bpmnElement="Flow_0mjv01b">
+        <di:waypoint x="775" y="207" />
+        <di:waypoint x="885" y="207" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="789" y="189" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1r319g5_di" bpmnElement="Flow_1r319g5">
+        <di:waypoint x="1145" y="560" />
+        <di:waypoint x="1210" y="560" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1151" y="542" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1jf91c5_di" bpmnElement="Flow_1jf91c5">
+        <di:waypoint x="1310" y="560" />
+        <di:waypoint x="1395" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1icue6u_di" bpmnElement="Flow_1icue6u">
+        <di:waypoint x="1120" y="585" />
+        <di:waypoint x="1120" y="663" />
+        <di:waypoint x="1210" y="663" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1129" y="621" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1fraw9k_di" bpmnElement="Flow_1fraw9k">
+        <di:waypoint x="1310" y="663" />
+        <di:waypoint x="1420" y="663" />
+        <di:waypoint x="1420" y="585" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_089hncr_di" bpmnElement="Flow_089hncr">
+        <di:waypoint x="1050" y="560" />
+        <di:waypoint x="1095" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0nz9twy_di" bpmnElement="Flow_0nz9twy">
+        <di:waypoint x="800" y="340" />
+        <di:waypoint x="1590" y="340" />
+        <di:waypoint x="1590" y="225" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,37 @@
+{
+  "components": [
+    {
+      "label": "Approve Leave",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_0dq0rcs",
+        "columns": null
+      },
+      "id": "Field_0hthmjt",
+      "key": "approved"
+    },
+    {
+      "label": "Comments",
+      "type": "textarea",
+      "layout": {
+        "row": "Row_1qp399f",
+        "columns": null
+      },
+      "id": "Field_1p3j7x0",
+      "key": "comment",
+      "properties": {},
+      "validate": {
+        "required": false
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Manager_Approval_Form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 19
+}
